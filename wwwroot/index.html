@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tip Calculator</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      width: 100%;
+      max-width: 420px;
+      overflow: hidden;
+    }
+
+    .card-header {
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      color: #fff;
+      padding: 28px 32px;
+      text-align: center;
+    }
+
+    .card-header h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .card-header p {
+      font-size: 0.875rem;
+      opacity: 0.85;
+    }
+
+    .card-body { padding: 28px 32px; }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #475569;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 6px;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+      font-size: 1rem;
+      color: #1e293b;
+      transition: border-color 0.2s;
+      outline: none;
+    }
+
+    input:focus { border-color: #6366f1; }
+
+    .tip-presets {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .tip-preset {
+      flex: 1;
+      padding: 10px;
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+      background: #fff;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #475569;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+    }
+
+    .tip-preset:hover { border-color: #6366f1; color: #6366f1; }
+    .tip-preset.active { background: #6366f1; color: #fff; border-color: #6366f1; }
+
+    .people-control {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .people-control input {
+      text-align: center;
+      flex: 1;
+    }
+
+    .people-btn {
+      width: 44px;
+      height: 44px;
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+      background: #fff;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #475569;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .people-btn:hover { border-color: #6366f1; color: #6366f1; }
+
+    .results {
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 20px;
+      margin-top: 8px;
+      display: none;
+    }
+
+    .results.visible { display: block; }
+
+    .result-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+    }
+
+    .result-row:not(:last-child) { border-bottom: 1px solid #e2e8f0; }
+
+    .result-label {
+      font-size: 0.85rem;
+      color: #64748b;
+    }
+
+    .result-value {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    .result-row.highlight .result-value {
+      font-size: 1.4rem;
+      color: #6366f1;
+    }
+
+    .error-msg {
+      background: #fef2f2;
+      color: #dc2626;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      margin-top: 8px;
+      display: none;
+    }
+
+    .error-msg.visible { display: block; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="card-header">
+      <h1>💰 Tip Calculator</h1>
+      <p>Split the bill with ease</p>
+    </div>
+    <div class="card-body">
+      <div class="form-group">
+        <label for="billAmount">Bill Amount ($)</label>
+        <input type="number" id="billAmount" placeholder="0.00" min="0.01" step="0.01">
+      </div>
+
+      <div class="form-group">
+        <label>Tip Percentage</label>
+        <div class="tip-presets">
+          <button class="tip-preset" data-tip="10">10%</button>
+          <button class="tip-preset" data-tip="15">15%</button>
+          <button class="tip-preset active" data-tip="18">18%</button>
+          <button class="tip-preset" data-tip="20">20%</button>
+          <button class="tip-preset" data-tip="25">25%</button>
+        </div>
+        <input type="number" id="tipPercentage" value="18" min="0" step="1" placeholder="Custom %">
+      </div>
+
+      <div class="form-group">
+        <label>Number of People</label>
+        <div class="people-control">
+          <button class="people-btn" id="decPeople">−</button>
+          <input type="number" id="numberOfPeople" value="1" min="1" step="1">
+          <button class="people-btn" id="incPeople">+</button>
+        </div>
+      </div>
+
+      <div class="error-msg" id="errorMsg"></div>
+
+      <div class="results" id="results">
+        <div class="result-row">
+          <span class="result-label">Tip Amount</span>
+          <span class="result-value" id="tipAmount">$0.00</span>
+        </div>
+        <div class="result-row">
+          <span class="result-label">Total</span>
+          <span class="result-value" id="totalAmount">$0.00</span>
+        </div>
+        <div class="result-row highlight">
+          <span class="result-label">Per Person</span>
+          <span class="result-value" id="perPersonAmount">$0.00</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const billInput = document.getElementById('billAmount');
+    const tipInput = document.getElementById('tipPercentage');
+    const peopleInput = document.getElementById('numberOfPeople');
+    const resultsDiv = document.getElementById('results');
+    const errorDiv = document.getElementById('errorMsg');
+    const presets = document.querySelectorAll('.tip-preset');
+
+    presets.forEach(btn => {
+      btn.addEventListener('click', () => {
+        presets.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        tipInput.value = btn.dataset.tip;
+        calculate();
+      });
+    });
+
+    tipInput.addEventListener('input', () => {
+      presets.forEach(b => {
+        b.classList.toggle('active', b.dataset.tip === tipInput.value);
+      });
+      calculate();
+    });
+
+    document.getElementById('decPeople').addEventListener('click', () => {
+      const val = parseInt(peopleInput.value) || 1;
+      if (val > 1) { peopleInput.value = val - 1; calculate(); }
+    });
+
+    document.getElementById('incPeople').addEventListener('click', () => {
+      peopleInput.value = (parseInt(peopleInput.value) || 0) + 1;
+      calculate();
+    });
+
+    billInput.addEventListener('input', calculate);
+    peopleInput.addEventListener('input', calculate);
+
+    async function calculate() {
+      const bill = parseFloat(billInput.value);
+      if (!bill || bill <= 0) {
+        resultsDiv.classList.remove('visible');
+        errorDiv.classList.remove('visible');
+        return;
+      }
+
+      const body = {
+        billAmount: bill,
+        tipPercentage: parseFloat(tipInput.value) || 0,
+        numberOfPeople: parseInt(peopleInput.value) || 1
+      };
+
+      try {
+        const res = await fetch('/api/tip/calculate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+
+        if (!res.ok) {
+          const err = await res.json();
+          const msgs = Object.values(err.errors || {}).flat();
+          errorDiv.textContent = msgs.join(' ') || 'Invalid input.';
+          errorDiv.classList.add('visible');
+          resultsDiv.classList.remove('visible');
+          return;
+        }
+
+        const data = await res.json();
+        errorDiv.classList.remove('visible');
+        resultsDiv.classList.add('visible');
+
+        document.getElementById('tipAmount').textContent = '$' + data.tipAmount.toFixed(2);
+        document.getElementById('totalAmount').textContent = '$' + data.totalAmount.toFixed(2);
+        document.getElementById('perPersonAmount').textContent = '$' + data.perPersonAmount.toFixed(2);
+      } catch (e) {
+        errorDiv.textContent = 'Could not reach the server.';
+        errorDiv.classList.add('visible');
+        resultsDiv.classList.remove('visible');
+      }
+    }
+  </script>
+</body>
+</html>
